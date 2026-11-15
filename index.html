@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport"
+        content="width=device-width, initial-scale=1.0">
+
+  <title>Hightower Season 1 B.Ball Tracker</title>
+
+  <style>
+    /* ===== COLORS ===== */
+
+    :root {
+      --primary-blue: #0099FF;
+      --school-gold: #F5C84C;
+      --background: #FFFFFF;
+      --text-color: #171717;
+      --card-background: #F7F8FA;
+      --border-color: #E5E7EB;
+    }
+
+    /* ===== GENERAL LAYOUT ===== */
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background-color: var(--background);
+      color: var(--text-color);
+      font-family: Arial, sans-serif;
+    }
+
+    .container {
+      max-width: 450px;
+      margin: auto;
+      padding: 20px 15px;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 30px;
+    }
+
+    h1 {
+      font-size: 28px;
+    }
+
+    h2 {
+      font-size: 22px;
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    /* ===== SEASON DASHBOARD ===== */
+
+    .dashboard {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 30px;
+    }
+
+    .stat-box {
+      background-color: var(--card-background);
+      border: 1px solid var(--border-color);
+      border-radius: 15px;
+      padding: 12px 8px;
+      text-align: center;
+    }
+
+    .stat-box h3 {
+      font-size: 13px;
+    }
+
+    .stat-box p {
+      color: var(--primary-blue);
+      font-size: 32px;
+      font-weight: bold;
+    }
+
+    /* ===== GAME INFORMATION ===== */
+
+    .game-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .player-profile {
+      background-color: var(--card-background);
+      border: 1px solid var(--border-color);
+      border-radius: 15px;
+      padding: 20px;
+      margin: 20px 0;
+    }
+
+    /* ===== GAME STATISTICS ===== */
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+
+    .stat-card {
+      background-color: white;
+      border: 1px solid var(--border-color);
+      border-radius: 18px;
+      padding: 15px;
+      text-align: center;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.05);
+    }
+
+    .stat-card h3 {
+      font-size: 17px;
+    }
+
+    .stat-card p {
+      color: var(--primary-blue);
+      font-size: 42px;
+      font-weight: bold;
+      margin: 20px 0;
+    }
+
+    /* ===== PLUS AND MINUS BUTTONS ===== */
+
+    .controls {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .controls button {
+      width: 55px;
+      height: 55px;
+      border-radius: 50%;
+      font-size: 30px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .plus {
+      background-color: var(--primary-blue);
+      color: white;
+      border: none;
+    }
+
+    .minus {
+      background-color: white;
+      color: var(--primary-blue);
+      border: 2px solid var(--primary-blue);
+    }
+
+    /* ===== MAIN BUTTONS ===== */
+
+    #startButton,
+    #undoButton,
+    #endButton {
+      width: 100%;
+      padding: 18px;
+      margin-top: 20px;
+      border-radius: 14px;
+      font-size: 18px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    #startButton,
+    #endButton {
+      background-color: var(--primary-blue);
+      color: white;
+      border: none;
+    }
+
+    #undoButton {
+      background-color: white;
+      color: var(--primary-blue);
+      border: 2px solid var(--primary-blue);
+    }
+
+    button:active {
+      transform: scale(0.96);
+    }
+
+    button:focus-visible {
+      outline: 3px solid var(--school-gold);
+      outline-offset: 3px;
+    }
+  </style>
+</head>
+
+<body>
+
+<main class="container">
+
+  <header>
+    <h1>Hightower Season 1</h1>
+    <h2>B.Ball Tracker 🏀</h2>
+  </header>
+
+  <!-- HOME SCREEN -->
+
+  <section id="homeScreen">
+
+    <h2>Season Quick Glance</h2>
+
+    <div class="dashboard">
+
+      <div class="stat-box">
+        <h3>Steals</h3>
+        <p id="seasonSteals">0</p>
+      </div>
+
+      <div class="stat-box">
+        <h3>Rebounds</h3>
+        <p id="seasonRebounds">0</p>
+      </div>
+
+      <div class="stat-box">
+        <h3>Points</h3>
+        <p id="seasonPoints">0</p>
+      </div>
+
+    </div>
+
+    <button id="startButton">START GAME</button>
+
+  </section>
+
+  <!-- GAME SCREEN -->
+
+  <section id="gameScreen" class="hidden">
+
+    <div class="game-header">
+      <h2>Game Day 🏀</h2>
+      <span id="gameNumber">Game 1</span>
+    </div>
+
+    <div class="player-profile">
+      <h3>Player Profile</h3>
+      <p>Hightower III</p>
+      <p>Season 1</p>
+    </div>
+
+    <h2>Game Statistics</h2>
+
+    <div class="stats-grid">
+
+      <!-- POINTS -->
+      <div class="stat-card">
+        <h3>Points</h3>
+        <p id="points">0</p>
+
+        <div class="controls">
+          <button class="minus" data-stat="points">−</button>
+          <button class="plus" data-stat="points">+</button>
+        </div>
+      </div>
+
+      <!-- REBOUNDS -->
+      <div class="stat-card">
+        <h3>Rebounds</h3>
+        <p id="rebounds">0</p>
+
+        <div class="controls">
+          <button class="minus" data-stat="rebounds">−</button>
+          <button class="plus" data-stat="rebounds">+</button>
+        </div>
+      </div>
+
+      <!-- ASSISTS -->
+      <div class="stat-card">
+        <h3>Assists</h3>
+        <p id="assists">0</p>
+
+        <div class="controls">
+          <button class="minus" data-stat="assists">−</button>
+          <button class="plus" data-stat="assists">+</button>
+        </div>
+      </div>
+
+      <!-- STEALS -->
+      <div class="stat-card">
+        <h3>Steals</h3>
+        <p id="steals">0</p>
+
+        <div class="controls">
+          <button class="minus" data-stat="steals">−</button>
+          <button class="plus" data-stat="steals">+</button>
+        </div>
+      </div>
+
+      <!-- BLOCKS -->
+      <div class="stat-card">
+        <h3>Blocks</h3>
+        <p id="blocks">0</p>
+
+        <div class="controls">
+          <button class="minus" data-stat="blocks">−</button>
+          <button class="plus" data-stat="blocks">+</button>
+        </div>
+      </div>
+
+      <!-- CHARGES TAKEN -->
+      <div class="stat-card">
+        <h3>Charges Taken</h3>
+        <p id="charges">0</p>
+
+        <div class="controls">
+          <button class="minus" data-stat="charges">−</button>
+          <button class="plus" data-stat="charges">+</button>
+        </div>
+      </div>
+
+    </div>
+
+    <button id="undoButton">UNDO LAST ACTION</button>
+    <button id="endButton">END GAME</button>
+
+  </section>
+
+</main>
+
+<script>
+  /* ===== STATISTICS ===== */
+
+  const statNames = [
+    "points",
+    "rebounds",
+    "assists",
+    "steals",
+    "blocks",
+    "charges"
+  ];
+
+  function emptyStats() {
+    return {
+      points: 0,
+      rebounds: 0,
+      assists: 0,
+      steals: 0,
+      blocks: 0,
+      charges: 0
+    };
+  }
+
+  /* ===== SAVED DATA ===== */
+
+  let games = JSON.parse(
+    localStorage.getItem("hightowerGames") || "[]"
+  );
+
+  let currentGame = JSON.parse(
+    localStorage.getItem("hightowerCurrentGame") || "null"
+  );
+
+  let history = JSON.parse(
+    localStorage.getItem("hightowerUndoHistory") || "[]"
+  );
+
+  const homeScreen = document.getElementById("homeScreen");
+  const gameScreen = document.getElementById("gameScreen");
+
+  function saveGameProgress() {
+    localStorage.setItem(
+      "hightowerCurrentGame",
+      JSON.stringify(currentGame)
+    );
+
+    localStorage.setItem(
+      "hightowerUndoHistory",
+      JSON.stringify(history)
+    );
+  }
+
+  /* ===== UPDATE DISPLAY ===== */
+
+  function updateDisplay() {
+    statNames.forEach(function(stat) {
+      document.getElementById(stat).textContent =
+        currentGame[stat];
+    });
+  }
+
+  /* ===== START GAME ===== */
+
+  function startGame() {
+    currentGame = emptyStats();
+    history = [];
+
+    document.getElementById("gameNumber").textContent =
+      "Game " + (games.length + 1);
+
+    homeScreen.classList.add("hidden");
+    gameScreen.classList.remove("hidden");
+
+    updateDisplay();
+    saveGameProgress();
+  }
+
+  /* ===== CHANGE STATISTIC ===== */
+
+  function changeStat(stat, amount) {
+    if (currentGame === null) {
+      return;
+    }
+
+    const newValue = currentGame[stat] + amount;
+
+    if (newValue < 0) {
+      return;
+    }
+
+    history.push({
+      stat: stat,
+      previousValue: currentGame[stat]
+    });
+
+    currentGame[stat] = newValue;
+
+    console.log("Statistic:", stat);
+    console.log("Change:", amount);
+    console.log("New Value:", newValue);
+
+    updateDisplay();
+    saveGameProgress();
+  }
+
+  /* ===== UNDO LAST ACTION ===== */
+
+  function undoLastAction() {
+    if (history.length === 0) {
+      return;
+    }
+
+    const lastAction = history.pop();
+
+    currentGame[lastAction.stat] =
+      lastAction.previousValue;
+
+    updateDisplay();
+    saveGameProgress();
+  }
+
+  /* ===== SEASON DASHBOARD ===== */
+
+  function updateDashboard() {
+    const latestGame = games[games.length - 1];
+
+    if (!latestGame) {
+      return;
+    }
+
+    document.getElementById("seasonSteals").textContent =
+      latestGame.steals;
+
+    document.getElementById("seasonRebounds").textContent =
+      latestGame.rebounds;
+
+    document.getElementById("seasonPoints").textContent =
+      latestGame.points;
+  }
+
+  /* ===== END GAME ===== */
+
+  function endGame() {
+    if (currentGame === null) {
+      return;
+    }
+
+    const confirmed = confirm(
+      "Are you sure you want to end this game?"
+    );
+
+    if (!confirmed) {
+      return;
+    }
+
+    const finishedGame = {
+      ...currentGame,
+      gameNumber: games.length + 1,
+      date: new Date().toISOString()
+    };
+
+    games.push(finishedGame);
+
+    localStorage.setItem(
+      "hightowerGames",
+      JSON.stringify(games)
+    );
+
+    currentGame = null;
+    history = [];
+
+    localStorage.removeItem("hightowerCurrentGame");
+    localStorage.removeItem("hightowerUndoHistory");
+
+    gameScreen.classList.add("hidden");
+    homeScreen.classList.remove("hidden");
+
+    updateDashboard();
+  }
+
+  /* ===== BUTTON EVENTS ===== */
+
+  document.getElementById("startButton")
+    .addEventListener("click", startGame);
+
+  document.getElementById("undoButton")
+    .addEventListener("click", undoLastAction);
+
+  document.getElementById("endButton")
+    .addEventListener("click", endGame);
+
+  document.querySelectorAll(".plus").forEach(function(button) {
+    button.addEventListener("click", function() {
+      changeStat(button.dataset.stat, 1);
+    });
+  });
+
+  document.querySelectorAll(".minus").forEach(function(button) {
+    button.addEventListener("click", function() {
+      changeStat(button.dataset.stat, -1);
+    });
+  });
+
+  /* ===== RESTORE GAME ===== */
+
+  if (currentGame !== null) {
+    homeScreen.classList.add("hidden");
+    gameScreen.classList.remove("hidden");
+
+    document.getElementById("gameNumber").textContent =
+      "Game " + (games.length + 1);
+
+    updateDisplay();
+  }
+
+  updateDashboard();
+
+</script>
+
+</body>
+</html>
+
+
+
