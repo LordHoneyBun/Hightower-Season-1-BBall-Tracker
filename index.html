@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 
@@ -9,6 +10,7 @@
   <title>Hightower Season 1 B.Ball Tracker</title>
 
   <style>
+
     /* ===== COLORS ===== */
 
     :root {
@@ -97,6 +99,14 @@
       border-radius: 15px;
       padding: 20px;
       margin: 20px 0;
+      overflow: hidden;
+    }
+
+    #avatarContainer {
+      width: 100%;
+      height: 180px;
+      position: relative;
+      overflow: hidden;
     }
 
     /* ===== GAME STATISTICS ===== */
@@ -191,6 +201,7 @@
       outline: 3px solid var(--school-gold);
       outline-offset: 3px;
     }
+
   </style>
 </head>
 
@@ -203,7 +214,7 @@
     <h2>B.Ball Tracker 🏀</h2>
   </header>
 
-  <!-- HOME SCREEN -->
+  <!-- ===== HOME SCREEN ===== -->
 
   <section id="homeScreen">
 
@@ -228,11 +239,18 @@
 
     </div>
 
+    <label for="gameInput">Game Number</label>
+
+    <input type="number"
+           id="gameInput"
+           min="1"
+           value="1">
+
     <button id="startButton">START GAME</button>
 
   </section>
 
-  <!-- GAME SCREEN -->
+  <!-- ===== GAME SCREEN ===== -->
 
   <section id="gameScreen" class="hidden">
 
@@ -242,9 +260,12 @@
     </div>
 
     <div class="player-profile">
+
       <h3>Player Profile</h3>
-      <p>Hightower III</p>
       <p>Season 1</p>
+
+      <div id="avatarContainer"></div>
+
     </div>
 
     <h2>Game Statistics</h2>
@@ -252,6 +273,7 @@
     <div class="stats-grid">
 
       <!-- POINTS -->
+
       <div class="stat-card">
         <h3>Points</h3>
         <p id="points">0</p>
@@ -263,6 +285,7 @@
       </div>
 
       <!-- REBOUNDS -->
+
       <div class="stat-card">
         <h3>Rebounds</h3>
         <p id="rebounds">0</p>
@@ -274,6 +297,7 @@
       </div>
 
       <!-- ASSISTS -->
+
       <div class="stat-card">
         <h3>Assists</h3>
         <p id="assists">0</p>
@@ -285,6 +309,7 @@
       </div>
 
       <!-- STEALS -->
+
       <div class="stat-card">
         <h3>Steals</h3>
         <p id="steals">0</p>
@@ -296,6 +321,7 @@
       </div>
 
       <!-- BLOCKS -->
+
       <div class="stat-card">
         <h3>Blocks</h3>
         <p id="blocks">0</p>
@@ -307,6 +333,7 @@
       </div>
 
       <!-- CHARGES TAKEN -->
+
       <div class="stat-card">
         <h3>Charges Taken</h3>
         <p id="charges">0</p>
@@ -320,13 +347,23 @@
     </div>
 
     <button id="undoButton">UNDO LAST ACTION</button>
+
     <button id="endButton">END GAME</button>
 
   </section>
 
 </main>
 
+<!-- ===== THREE.JS LIBRARY ===== -->
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+
 <script>
+
+  /* ===== GOOGLE SHEETS CONNECTION ===== */
+
+  const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzar5Nl-Dfz-H6-E53wAqL5Z6poFVznNnNWJ2slX1cgOIhAehHBZoHEf8sCRflt1uxC/exec";
+
   /* ===== STATISTICS ===== */
 
   const statNames = [
@@ -339,6 +376,7 @@
   ];
 
   function emptyStats() {
+
     return {
       points: 0,
       rebounds: 0,
@@ -347,6 +385,7 @@
       blocks: 0,
       charges: 0
     };
+
   }
 
   /* ===== SAVED DATA ===== */
@@ -364,9 +403,13 @@
   );
 
   const homeScreen = document.getElementById("homeScreen");
+
   const gameScreen = document.getElementById("gameScreen");
 
+  /* ===== AUTOSAVE ===== */
+
   function saveGameProgress() {
+
     localStorage.setItem(
       "hightowerCurrentGame",
       JSON.stringify(currentGame)
@@ -376,36 +419,62 @@
       "hightowerUndoHistory",
       JSON.stringify(history)
     );
+
   }
 
   /* ===== UPDATE DISPLAY ===== */
 
   function updateDisplay() {
+
     statNames.forEach(function(stat) {
+
       document.getElementById(stat).textContent =
         currentGame[stat];
+
     });
+
   }
 
   /* ===== START GAME ===== */
 
   function startGame() {
-    currentGame = emptyStats();
+
+    const selectedGame = Number(
+      document.getElementById("gameInput").value
+    );
+
+    if (!Number.isSafeInteger(selectedGame) ||
+        selectedGame < 1) {
+
+      alert("Enter a positive whole game number.");
+      return;
+
+    }
+
+    currentGame = {
+      ...emptyStats(),
+      gameNumber: selectedGame
+    };
+
     history = [];
 
     document.getElementById("gameNumber").textContent =
-      "Game " + (games.length + 1);
+      "Game " + selectedGame;
 
     homeScreen.classList.add("hidden");
+
     gameScreen.classList.remove("hidden");
 
     updateDisplay();
+
     saveGameProgress();
+
   }
 
   /* ===== CHANGE STATISTIC ===== */
 
   function changeStat(stat, amount) {
+
     if (currentGame === null) {
       return;
     }
@@ -428,13 +497,16 @@
     console.log("New Value:", newValue);
 
     updateDisplay();
+
     saveGameProgress();
+
   }
 
   /* ===== UNDO LAST ACTION ===== */
 
   function undoLastAction() {
-    if (history.length === 0) {
+
+    if (currentGame === null || history.length === 0) {
       return;
     }
 
@@ -444,31 +516,68 @@
       lastAction.previousValue;
 
     updateDisplay();
+
     saveGameProgress();
+
   }
 
   /* ===== SEASON DASHBOARD ===== */
 
   function updateDashboard() {
+
     const latestGame = games[games.length - 1];
 
-    if (!latestGame) {
-      return;
-    }
-
     document.getElementById("seasonSteals").textContent =
-      latestGame.steals;
+      latestGame ? latestGame.steals : 0;
 
     document.getElementById("seasonRebounds").textContent =
-      latestGame.rebounds;
+      latestGame ? latestGame.rebounds : 0;
 
     document.getElementById("seasonPoints").textContent =
-      latestGame.points;
+      latestGame ? latestGame.points : 0;
+
+  }
+
+  /* ===== SEND GAME TO GOOGLE SHEETS ===== */
+
+  function sendGameToSheets(gameData) {
+
+    console.log("Sending game data:", gameData);
+
+    return fetch(GOOGLE_SCRIPT_URL, {
+
+      method: "POST",
+
+      mode: "no-cors",
+
+      body: JSON.stringify(gameData)
+
+    })
+
+    .then(() => {
+
+      console.log(
+        "Request completed. Check Google Sheets."
+      );
+
+    })
+
+    .catch((error) => {
+
+      console.error("Connection error:", error);
+
+      alert(
+        "Google Sheets request failed. Game saved on this device."
+      );
+
+    });
+
   }
 
   /* ===== END GAME ===== */
 
   function endGame() {
+
     if (currentGame === null) {
       return;
     }
@@ -482,28 +591,67 @@
     }
 
     const finishedGame = {
+
       ...currentGame,
-      gameNumber: games.length + 1,
+
+      gameNumber:
+        currentGame.gameNumber ?? (games.length + 1),
+
       date: new Date().toISOString()
+
     };
 
     games.push(finishedGame);
 
-    localStorage.setItem(
-      "hightowerGames",
-      JSON.stringify(games)
-    );
+    /* SAVE LOCALLY FIRST */
+
+    try {
+
+      localStorage.setItem(
+        "hightowerGames",
+        JSON.stringify(games)
+      );
+
+    } catch (error) {
+
+      games.pop();
+
+      console.error("Local save failed:", error);
+
+      alert(
+        "Could not save game locally. Keep this game open."
+      );
+
+      return;
+
+    }
+
+    /* RESET ACTIVE GAME */
 
     currentGame = null;
+
     history = [];
 
     localStorage.removeItem("hightowerCurrentGame");
+
     localStorage.removeItem("hightowerUndoHistory");
 
     gameScreen.classList.add("hidden");
+
     homeScreen.classList.remove("hidden");
 
     updateDashboard();
+
+    /* SEND TO GOOGLE SHEETS */
+
+    sendGameToSheets({
+
+      ...finishedGame,
+
+      gameId: finishedGame.gameNumber
+
+    });
+
   }
 
   /* ===== BUTTON EVENTS ===== */
@@ -517,36 +665,152 @@
   document.getElementById("endButton")
     .addEventListener("click", endGame);
 
-  document.querySelectorAll(".plus").forEach(function(button) {
-    button.addEventListener("click", function() {
-      changeStat(button.dataset.stat, 1);
-    });
-  });
+  document.querySelectorAll(".plus")
+    .forEach(function(button) {
 
-  document.querySelectorAll(".minus").forEach(function(button) {
-    button.addEventListener("click", function() {
-      changeStat(button.dataset.stat, -1);
+      button.addEventListener("click", function() {
+
+        changeStat(button.dataset.stat, 1);
+
+      });
+
     });
-  });
+
+  document.querySelectorAll(".minus")
+    .forEach(function(button) {
+
+      button.addEventListener("click", function() {
+
+        changeStat(button.dataset.stat, -1);
+
+      });
+
+    });
 
   /* ===== RESTORE GAME ===== */
 
   if (currentGame !== null) {
+
     homeScreen.classList.add("hidden");
+
     gameScreen.classList.remove("hidden");
 
     document.getElementById("gameNumber").textContent =
-      "Game " + (games.length + 1);
+      "Game " +
+      (currentGame.gameNumber ?? (games.length + 1));
 
     updateDisplay();
+
   }
 
   updateDashboard();
+
+  /* ===== 3D BASKETBALL ===== */
+
+  function initializeBasketball() {
+
+    const avatarBox =
+      document.getElementById("avatarContainer");
+
+    const scene = new THREE.Scene();
+
+    const camera = new THREE.PerspectiveCamera(
+      45,
+      2,
+      0.1,
+      100
+    );
+
+    camera.position.z = 5;
+
+    const renderer = new THREE.WebGLRenderer({
+
+      alpha: true,
+
+      antialias: true
+
+    });
+
+    renderer.setSize(
+      avatarBox.clientWidth,
+      avatarBox.clientHeight
+    );
+
+    avatarBox.appendChild(renderer.domElement);
+
+    const geometry = new THREE.SphereGeometry(
+      0.7,
+      32,
+      32
+    );
+
+    const material = new THREE.MeshBasicMaterial({
+
+      color: 0xE87511
+
+    });
+
+    const basketball = new THREE.Mesh(
+      geometry,
+      material
+    );
+
+    scene.add(basketball);
+
+    function animate() {
+
+      requestAnimationFrame(animate);
+
+      if (avatarBox.clientWidth === 0 ||
+          avatarBox.clientHeight === 0) {
+        return;
+      }
+
+      basketball.rotation.x += 0.01;
+
+      basketball.rotation.y += 0.01;
+
+      renderer.render(scene, camera);
+
+    }
+
+    const resizeObserver = new ResizeObserver(() => {
+
+      const width = avatarBox.clientWidth;
+
+      const height = avatarBox.clientHeight;
+
+      if (width === 0 || height === 0) {
+        return;
+      }
+
+      renderer.setSize(width, height);
+
+      camera.aspect = width / height;
+
+      camera.updateProjectionMatrix();
+
+    });
+
+    resizeObserver.observe(avatarBox);
+
+    animate();
+
+  }
+
+  /* ===== START 3D ENGINE ===== */
+
+  try {
+
+    initializeBasketball();
+
+  } catch (error) {
+
+    console.warn("3D basketball unavailable:", error);
+
+  }
 
 </script>
 
 </body>
 </html>
-
-
-
