@@ -459,6 +459,14 @@
 
   function startGame() {
 
+    const playName = document
+     .getElementById('playerName").value.trim();
+    
+    if (playerName === "") {
+      alert("Please enter a player name.");
+      return;
+    }
+
     const selectedGame = Number(
       document.getElementById("gameInput").value
     );
@@ -473,7 +481,8 @@
 
     currentGame = {
       ...emptyStats(),
-      gameNumber: selectedGame
+      gameNumber: selectedGame,
+      playerName : playerName 
     };
 
     history = [];
