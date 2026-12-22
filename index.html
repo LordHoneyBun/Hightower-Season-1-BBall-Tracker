@@ -282,6 +282,10 @@
     <div class="player-profile">
 
       <h3>Player Profile</h3>
+
+
+      <p id="profileName"></p>
+
       <p>Season 1</p>
 
       <div id="avatarContainer"></div>
@@ -446,9 +450,11 @@
 
   function updateDisplay() {
 
-    statNames.forEach(function(stat) {
+    document.getElementById("profileName").textContent =
+      currentGame.playerName || "Unassigned";
 
-      document.getElementById(stat).textContent =
+    statNames.forEach(function(stat) {
+      document.getElementById(stat).textContent = 
         currentGame[stat];
 
     });
